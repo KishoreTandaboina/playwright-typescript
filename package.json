@@ -1,0 +1,80 @@
+{
+  "name": "playwright-typescript-e2e",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Enterprise end-to-end functional test automation framework with Playwright and TypeScript: UI, API, accessibility, visual and web-performance checks, quality gates, branded reports and AI agents.",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=20.18"
+  },
+  "scripts": {
+    "preflight": "tsx scripts/preflight.ts",
+    "e2e": "tsx scripts/run.ts",
+    "new:app": "tsx scripts/new-app.ts",
+    "pw": "playwright test -c config/playwright.config.ts",
+    "test": "playwright test -c config/playwright.config.ts --project=*-chromium --project=*-api",
+    "test:smoke": "playwright test -c config/playwright.config.ts --project=*-chromium --project=*-api --grep @smoke",
+    "test:regression": "playwright test -c config/playwright.config.ts --project=*-chromium --project=*-api --grep @regression",
+    "test:cross-browser": "playwright test -c config/playwright.config.ts --project=*-chromium --project=*-firefox --project=*-webkit --project=*-mobile-chrome",
+    "test:api": "playwright test -c config/playwright.config.ts --project=*-api",
+    "test:a11y": "playwright test -c config/playwright.config.ts --project=*-chromium --grep @a11y",
+    "test:visual": "playwright test -c config/playwright.config.ts --project=*-visual",
+    "test:unit": "playwright test -c config/playwright.config.ts --project=unit",
+    "test:ui": "playwright test -c config/playwright.config.ts --ui",
+    "test:debug": "playwright test -c config/playwright.config.ts --debug",
+    "test:list": "playwright test -c config/playwright.config.ts --list",
+    "test:azure": "playwright test -c config/playwright.service.config.ts --workers=20",
+    "codegen": "playwright codegen",
+    "report:html": "tsx scripts/open-report.ts html",
+    "report:allure": "tsx scripts/open-report.ts allure",
+    "report:word": "tsx scripts/report.ts",
+    "report:inventory": "tsx scripts/test-inventory.ts",
+    "clean:results": "tsx scripts/clean-results.ts",
+    "merge-reports": "playwright merge-reports -c config/playwright.merge.config.ts results/blob-all",
+    "scan:secrets": "tsx scripts/scan-secrets.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint -c config/eslint.config.mjs .",
+    "lint:fix": "eslint -c config/eslint.config.mjs . --fix",
+    "lint:deadcode": "knip --config config/knip.json --no-progress",
+    "format": "prettier --write . \"!**/package-lock.json\" \"!.github/agents/**\" \"!docs/**\"",
+    "format:check": "prettier --check . \"!**/package-lock.json\" \"!.github/agents/**\" \"!docs/**\"",
+    "verify": "npm run typecheck && npm run lint && npm run lint:deadcode && npm run scan:secrets && npm run test:unit",
+    "test:cross-app": "playwright test -c config/playwright.config.ts --project=cross-app"
+  },
+  "dependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@azure/identity": "^4.14.1",
+    "@azure/keyvault-secrets": "^4.12.0",
+    "@faker-js/faker": "^10.6.0",
+    "docx": "^9.17.0",
+    "dotenv": "^18.0.10",
+    "winston": "^3.19.0",
+    "winston-daily-rotate-file": "^5.0.0",
+    "write-excel-file": "^4.1.18",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@azure/playwright": "^1.1.6",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "1.66.1",
+    "@types/node": "^24.0.0",
+    "allure-commandline": "^2.46.2",
+    "allure-playwright": "^3.16.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-playwright": "^2.12.3",
+    "knip": "^6.56.2",
+    "prettier": "^3.10.3",
+    "tsx": "^4.20.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0"
+  },
+  "prettier": {
+    "singleQuote": true,
+    "semi": true,
+    "trailingComma": "all",
+    "printWidth": 110
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
+  }
+}

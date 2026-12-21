@@ -1,0 +1,30 @@
+node_modules/
+dist/
+
+# Results: run reports, logs, analyses and signed-in browser state (results/.auth). Can contain client data.
+results/
+# Playwright defaults, in case a tool is run without the framework config.
+test-results/
+playwright-report/
+*.trace.zip
+
+# Secrets: keep real values outside the repository (see README "Secrets").
+.env
+.env.*
+!.env.example
+*.secrets.env
+*.secrets.properties
+*.credentials.csv
+.pw-secrets/
+*.pfx
+*.p12
+*.jks
+*.pem
+*.key
+
+
+# Editors and OS
+.DS_Store
+Thumbs.db
+.idea/
+*.log

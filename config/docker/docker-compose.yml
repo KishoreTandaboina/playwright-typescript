@@ -1,0 +1,28 @@
+# Run from the repository root:
+# docker compose -f config/docker/docker-compose.yml run --rm e2e                         (default suite)
+# docker compose -f config/docker/docker-compose.yml run --rm e2e --project=*-api         (any playwright args)
+# docker compose -f config/docker/docker-compose.yml run --rm e2e --project=health-wealth-visual --update-snapshots
+services:
+  e2e:
+    build:
+      context: ../..
+      dockerfile: config/docker/Dockerfile
+    image: playwright-typescript-e2e
+    ipc: host # recommended for Chromium
+    init: true
+    environment:
+      - TEST_ENV=${TEST_ENV:-dev}
+      - E2E_SUITE
+      - E2E_APPS
+      # Secrets are passed through from your shell by name only; values never go in this file.
+      - HEALTH_WEALTH_MEMBER_PASSWORD
+      - HEALTH_WEALTH_ADMIN_PASSWORD
+      - RETIREMENT_MEMBER_PASSWORD
+      - RETIREMENT_ADMIN_PASSWORD
+      - SCOPING_MEMBER_PASSWORD
+      - SCOPING_ADMIN_PASSWORD
+      - SURVEYS_MEMBER_PASSWORD
+      - SURVEYS_ADMIN_PASSWORD
+    volumes:
+      - ../../results:/e2e/results
+      - ../../tests:/e2e/tests

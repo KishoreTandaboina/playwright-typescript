@@ -1,0 +1,14 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "src/reporting/e2e-reporter.ts",
+    "src/base/settings/global-setup.ts",
+    "scripts/*.ts",
+    "tests/**/*.ts"
+  ],
+  "project": ["src/**/*.ts", "scripts/**/*.ts", "tests/**/*.ts", "config/**/*.ts"],
+  "playwright": false,
+  "eslint": false,
+  "ignoreDependencies": ["allure-playwright"],
+  "ignoreExportsUsedInFile": true
+}

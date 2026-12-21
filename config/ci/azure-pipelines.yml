@@ -1,0 +1,105 @@
+# Azure DevOps pipeline (in Azure DevOps, point the pipeline at config/ci/azure-pipelines.yml): quality checks, then E2E in the official Playwright container, with results published
+# to the Tests tab and reports as pipeline artifacts. Secrets come from a variable group linked to Azure Key Vault.
+trigger:
+  branches:
+    include: [main]
+pr:
+  branches:
+    include: [main]
+schedules:
+  - cron: '0 2 * * 1-5'
+    displayName: Nightly regression
+    branches:
+      include: [main]
+    always: true
+
+parameters:
+  - name: environment
+    displayName: Test environment
+    type: string
+    default: qa
+    values: [dev, qa, staging]
+  - name: suite
+    displayName: Suite
+    type: string
+    default: regression
+    values: [smoke, regression, cross-browser, cross-app, full]
+  - name: apps
+    displayName: Applications (comma-separated, empty = all)
+    type: string
+    default: ' '
+
+variables:
+  - group: e2e-secrets-${{ parameters.environment }} # variable group linked to Key Vault, holds the app persona passwords (HEALTH_WEALTH_MEMBER_PASSWORD, ...)
+  - name: TEST_ENV
+    value: ${{ parameters.environment }}
+  - name: E2E_SUITE
+    value: ${{ parameters.suite }}
+  - name: npm_config_cache
+    value: $(Pipeline.Workspace)/.npm
+
+stages:
+  - stage: Quality
+    jobs:
+      - job: verify
+        pool:
+          vmImage: ubuntu-latest
+        steps:
+          - task: UseNode@1
+            inputs:
+              version: '24.x'
+          - task: Cache@2
+            inputs:
+              key: 'npm | "$(Agent.OS)" | package-lock.json'
+              path: $(npm_config_cache)
+          - script: npm ci
+            displayName: Install
+          - script: npm run verify
+            displayName: Typecheck, lint, secret scan, unit tests
+
+  - stage: E2E
+    dependsOn: Quality
+    jobs:
+      # Add "Approvals and checks" to the e2e-secrets-staging variable group, so a human confirms protected runs.
+      - job: e2e
+        displayName: E2E ${{ parameters.environment }} / ${{ parameters.suite }}
+        pool:
+          vmImage: ubuntu-latest
+        container: mcr.microsoft.com/playwright:v1.66.1-noble
+        timeoutInMinutes: 90
+        steps:
+          - checkout: self
+          - script: npm ci
+            displayName: Install
+          - script: npm run e2e -- $(TEST_ENV) $(E2E_SUITE) --confirm RUN
+            # Narrow the run to some apps with the 'apps' parameter (E2E_APPS).
+            displayName: Run E2E tests
+            env:
+              CI: 'true'
+              E2E_APPS: ${{ trim(parameters.apps) }}
+              # Secret variables must be mapped explicitly. Add the secrets of new apps here.
+              HEALTH_WEALTH_MEMBER_PASSWORD: $(HEALTH_WEALTH_MEMBER_PASSWORD)
+              HEALTH_WEALTH_ADMIN_PASSWORD: $(HEALTH_WEALTH_ADMIN_PASSWORD)
+              RETIREMENT_MEMBER_PASSWORD: $(RETIREMENT_MEMBER_PASSWORD)
+              RETIREMENT_ADMIN_PASSWORD: $(RETIREMENT_ADMIN_PASSWORD)
+              SCOPING_MEMBER_PASSWORD: $(SCOPING_MEMBER_PASSWORD)
+              SCOPING_ADMIN_PASSWORD: $(SCOPING_ADMIN_PASSWORD)
+              SURVEYS_MEMBER_PASSWORD: $(SURVEYS_MEMBER_PASSWORD)
+              SURVEYS_ADMIN_PASSWORD: $(SURVEYS_ADMIN_PASSWORD)
+          - script: npm run report:word
+            displayName: Word report
+            condition: succeededOrFailed()
+          - task: PublishTestResults@2
+            displayName: Publish test results
+            condition: succeededOrFailed()
+            inputs:
+              testResultsFormat: JUnit
+              testResultsFiles: results/runs/**/junit.xml
+              testRunTitle: E2E $(TEST_ENV) $(E2E_SUITE)
+              mergeTestResults: true
+          - task: PublishPipelineArtifact@1
+            displayName: Publish reports
+            condition: succeededOrFailed()
+            inputs:
+              targetPath: results
+              artifact: e2e-reports-$(TEST_ENV)-$(Build.BuildId)

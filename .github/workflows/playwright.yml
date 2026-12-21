@@ -1,0 +1,148 @@
+name: E2E tests
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 2 * * 1-5' # nightly regression, weekdays 02:00 UTC
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Test environment (config/environments/<name>.json)
+        type: choice
+        options: [dev, qa, staging]
+        default: qa
+      suite:
+        description: Suite
+        type: choice
+        options: [smoke, regression, cross-browser, cross-app, full]
+        default: regression
+      apps:
+        description: Applications to test, comma-separated (empty = every app of the environment)
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.ref }}-${{ inputs.environment || 'dev' }}
+  cancel-in-progress: true
+
+env:
+  TEST_ENV: ${{ inputs.environment || 'dev' }}
+  E2E_SUITE: ${{ inputs.suite || (github.event_name == 'pull_request' && 'smoke') || 'regression' }}
+  E2E_APPS: ${{ inputs.apps }}
+  FORCE_COLOR: '1'
+
+jobs:
+  quality:
+    name: Lint, typecheck, secret scan, unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run verify
+      - run: npm run format:check
+      - run: npm audit --omit=dev --audit-level=high
+
+  e2e:
+    name: E2E shard ${{ matrix.shard }}/4
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    # Protected environments need an approval: configure required reviewers on the GitHub environment.
+    environment: ${{ inputs.environment || 'dev' }}
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    env:
+      HOME: /root # Firefox refuses to start in the container when HOME is owned by another user
+      E2E_BLOB: '1'
+      # The human approval of the GitHub environment is the RUN confirmation for protected environments.
+      E2E_CONFIRM: RUN
+      # Secrets: names match apps.<app>.requiredSecrets in the environment file (one password per app persona).
+      # Values are masked in logs by GitHub and by the framework. Add the secrets of new apps here.
+      HEALTH_WEALTH_MEMBER_PASSWORD: ${{ secrets.HEALTH_WEALTH_MEMBER_PASSWORD }}
+      HEALTH_WEALTH_ADMIN_PASSWORD: ${{ secrets.HEALTH_WEALTH_ADMIN_PASSWORD }}
+      RETIREMENT_MEMBER_PASSWORD: ${{ secrets.RETIREMENT_MEMBER_PASSWORD }}
+      RETIREMENT_ADMIN_PASSWORD: ${{ secrets.RETIREMENT_ADMIN_PASSWORD }}
+      SCOPING_MEMBER_PASSWORD: ${{ secrets.SCOPING_MEMBER_PASSWORD }}
+      SCOPING_ADMIN_PASSWORD: ${{ secrets.SCOPING_ADMIN_PASSWORD }}
+      SURVEYS_MEMBER_PASSWORD: ${{ secrets.SURVEYS_MEMBER_PASSWORD }}
+      SURVEYS_ADMIN_PASSWORD: ${{ secrets.SURVEYS_ADMIN_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Select projects
+        id: plan
+        shell: bash
+        run: |
+          case "$E2E_SUITE" in
+            # Projects are <app>-<kind>; health checks and sign-in setup run as dependencies.
+            smoke)         echo "args=--project=*-chromium --project=*-api --grep @smoke" >> "$GITHUB_OUTPUT" ;;
+            regression)    echo "args=--project=*-chromium --project=*-api --project=cross-app" >> "$GITHUB_OUTPUT" ;;
+            cross-browser) echo "args=--project=*-chromium --project=*-firefox --project=*-webkit --project=*-mobile-chrome" >> "$GITHUB_OUTPUT" ;;
+            cross-app)     echo "args=--project=cross-app" >> "$GITHUB_OUTPUT" ;;
+            full)          echo "args=--project=*-chromium --project=*-firefox --project=*-webkit --project=*-mobile-chrome --project=*-api --project=cross-app" >> "$GITHUB_OUTPUT" ;;
+          esac
+      - name: Run tests
+        shell: bash
+        run: |
+          set -f # project patterns such as *-chromium are not file globs
+          npx playwright test -c config/playwright.config.ts ${{ steps.plan.outputs.args }} --shard=${{ matrix.shard }}/4
+      - name: Upload blob report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v5
+        with:
+          name: blob-report-${{ matrix.shard }}
+          path: results/blob
+          retention-days: 7
+
+  report:
+    name: Merge reports and apply the quality gate
+    if: ${{ !cancelled() }}
+    needs: e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v5
+        with:
+          path: results/blob-all
+          pattern: blob-report-*
+          merge-multiple: true
+      - name: Merge reports (HTML, JUnit, JSON, Allure, Excel, summary) and check the gate
+        id: merge
+        run: npm run merge-reports
+      - name: Word report
+        if: ${{ !cancelled() }}
+        run: npm run report:word
+      - name: Upload reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v5
+        with:
+          name: e2e-reports-${{ env.TEST_ENV }}-${{ github.run_number }}
+          path: |
+            results/runs
+            results/execution-logs
+          retention-days: 30

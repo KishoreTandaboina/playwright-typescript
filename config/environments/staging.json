@@ -1,0 +1,58 @@
+{
+  "_help": [
+    "apps: one entry per client application (npm run new:app adds them). A disabled app keeps its tests listed but skipped; set its URLs and \"enabled\": true when it is available. Override a URL for one run with <APP>_BASE_URL / <APP>_API_BASE_URL, e.g. HEALTH_WEALTH_BASE_URL."
+  ],
+  "name": "staging",
+  "description": "Staging (pre-production) environment. Protected: runs need typed RUN confirmation.",
+  "apps": {
+    "health-wealth": {
+      "displayName": "Health and Wealth",
+      "enabled": false,
+      "baseUrl": "https://health-wealth.staging.example.test",
+      "apiBaseUrl": "https://health-wealth-api.staging.example.test",
+      "healthPath": "/",
+      "requiredSecrets": ["HEALTH_WEALTH_MEMBER_PASSWORD", "HEALTH_WEALTH_ADMIN_PASSWORD"],
+      "testIdAttribute": "data-testid"
+    },
+    "retirement": {
+      "displayName": "Retirement Benefits",
+      "enabled": false,
+      "baseUrl": "https://retirement.staging.example.test",
+      "apiBaseUrl": "https://retirement-api.staging.example.test",
+      "healthPath": "/",
+      "requiredSecrets": ["RETIREMENT_MEMBER_PASSWORD", "RETIREMENT_ADMIN_PASSWORD"],
+      "testIdAttribute": "data-testid"
+    },
+    "scoping": {
+      "displayName": "Scoping",
+      "enabled": false,
+      "baseUrl": "https://scoping.staging.example.test",
+      "apiBaseUrl": "https://scoping-api.staging.example.test",
+      "healthPath": "/",
+      "requiredSecrets": ["SCOPING_MEMBER_PASSWORD", "SCOPING_ADMIN_PASSWORD"],
+      "testIdAttribute": "data-testid"
+    },
+    "surveys": {
+      "displayName": "Surveys",
+      "enabled": false,
+      "baseUrl": "https://surveys.staging.example.test",
+      "apiBaseUrl": "https://surveys-api.staging.example.test",
+      "healthPath": "/",
+      "requiredSecrets": ["SURVEYS_MEMBER_PASSWORD", "SURVEYS_ADMIN_PASSWORD"],
+      "testIdAttribute": "data-testid"
+    }
+  },
+  "requireConfirmation": true,
+  "allowDestructive": false,
+  "secretsNamespace": "e2e",
+  "requiredSecrets": [],
+  "keyVaultUrl": "https://contoso-e2e-staging.vault.azure.net/",
+  "retries": 2,
+  "workers": 4,
+  "timeouts": {
+    "test": 90000,
+    "expect": 15000,
+    "action": 20000,
+    "navigation": 45000
+  }
+}

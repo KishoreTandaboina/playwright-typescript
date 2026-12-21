@@ -1,0 +1,10 @@
+{
+  "recommendations": [
+    "ms-playwright.playwright",
+    "dbaeumer.vscode-eslint",
+    "esbenp.prettier-vscode",
+    "github.copilot-chat",
+    "ms-azuretools.vscode-docker",
+    "ms-azure-devops.azure-pipelines"
+  ]
+}

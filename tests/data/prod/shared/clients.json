@@ -1,0 +1,40 @@
+{
+  "_help": "Client data shared by every application: clients, their schemes and the test members that appear in all apps. Test identities only, never real personal data.",
+  "clients": [
+    {
+      "id": "acme-insurance",
+      "name": "Acme Insurance Group (Test)",
+      "schemes": [
+        {
+          "id": "acme-health",
+          "name": "Acme Health Plan",
+          "type": "health"
+        },
+        {
+          "id": "acme-wealth",
+          "name": "Acme Wealth Account",
+          "type": "wealth"
+        },
+        {
+          "id": "acme-db-pension",
+          "name": "Acme Retirement Plan",
+          "type": "retirement"
+        },
+        {
+          "id": "acme-staff-survey",
+          "name": "Acme Benefits Survey",
+          "type": "survey"
+        }
+      ]
+    }
+  ],
+  "members": [
+    {
+      "memberNumber": "TST-MBR-00000001",
+      "clientId": "acme-insurance",
+      "firstName": "Test",
+      "lastName": "Member",
+      "schemes": ["acme-health", "acme-wealth", "acme-db-pension", "acme-staff-survey"]
+    }
+  ]
+}

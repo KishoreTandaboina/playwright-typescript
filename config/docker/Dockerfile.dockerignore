@@ -1,0 +1,12 @@
+node_modules
+reports
+test-results
+playwright-report
+blob-report
+.auth
+.git
+.vscode
+*.secrets.env
+.env
+.env.*
+!.env.example

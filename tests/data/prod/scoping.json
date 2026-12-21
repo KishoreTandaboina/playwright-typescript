@@ -1,0 +1,18 @@
+{
+  "_help": "Scoping test data for 'prod'. Personas are this app's end users; passwords come from the named secrets, never from this file. clientId / memberNumber link a persona to the shared client data (shared/clients.json).",
+  "personas": {
+    "member": {
+      "username": "e2e.member.scoping@client.example.test",
+      "displayName": "E2E Member",
+      "passwordSecret": "SCOPING_MEMBER_PASSWORD",
+      "clientId": "acme-insurance",
+      "memberNumber": "TST-MBR-00000001"
+    },
+    "admin": {
+      "username": "e2e.admin.scoping@client.example.test",
+      "displayName": "E2E Admin",
+      "passwordSecret": "SCOPING_ADMIN_PASSWORD",
+      "clientId": "acme-insurance"
+    }
+  }
+}

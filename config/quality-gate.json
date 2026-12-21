@@ -1,0 +1,32 @@
+{
+  "_help": [
+    "Quality gate checked at the end of every run (and after merging sharded reports). A failed rule fails the run with a nonzero exit code.",
+    "common: rules for every environment. environments: extra rules for one environment, keyed by TEST_ENV. A rule with the same name as a common rule replaces it; set use_common to false to skip all common rules.",
+    "metric: pass_rate (% of executed tests that passed, flaky counted as passed), failed (count), flaky (count), flaky_rate (%), skipped (count), duration_p95_ms (nearest-rank p95 of test durations), run_duration_min, a11y_violations (blocking accessibility violations reported by tests), lcp_p95_ms (largest contentful paint reported by tests).",
+    "app: only tests of one application, for example health-wealth (or cross-app). tag: only tests with this tag, for example @smoke. project: only tests of this Playwright project, for example retirement-chromium.",
+    "max / min: the threshold. Pass means at or below max, or at or above min. A rule that matches no tests is reported as N/A and passes, unless required is true."
+  ],
+  "common": [
+    { "name": "Overall pass rate", "metric": "pass_rate", "min": 95 },
+    { "name": "Smoke tests all pass", "tag": "@smoke", "metric": "pass_rate", "min": 100 },
+    { "name": "No critical failures", "tag": "@critical", "metric": "failed", "max": 0 },
+    { "name": "Flaky rate", "metric": "flaky_rate", "max": 10 },
+    { "name": "Blocking accessibility violations", "metric": "a11y_violations", "max": 0 },
+    { "name": "Test duration p95", "metric": "duration_p95_ms", "max": 60000 },
+    { "name": "Largest contentful paint p95", "metric": "lcp_p95_ms", "max": 4000 }
+  ],
+  "environments": {
+    "staging": {
+      "use_common": true,
+      "rules": [{ "name": "Overall pass rate", "metric": "pass_rate", "min": 98 }]
+    },
+    "prod": {
+      "use_common": true,
+      "rules": [
+        { "name": "Overall pass rate", "metric": "pass_rate", "min": 100 },
+        { "name": "Smoke tests ran", "tag": "@smoke", "metric": "pass_rate", "min": 100, "required": true },
+        { "name": "Flaky rate", "metric": "flaky_rate", "max": 0 }
+      ]
+    }
+  }
+}

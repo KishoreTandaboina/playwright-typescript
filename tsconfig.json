@@ -1,0 +1,32 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2023", "DOM"],
+    "types": ["node"],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "paths": {
+      "@settings/*": ["./src/base/settings/*"],
+      "@fixtures": ["./src/base/fixtures/index.ts"],
+      "@pages/*": ["./src/base/pages/*"],
+      "@components/*": ["./src/base/pages/components/*"],
+      "@api/*": ["./src/base/api/*"],
+      "@models/*": ["./src/base/types/*"],
+      "@utils/*": ["./src/utils/*"],
+      "@reporting/*": ["./src/reporting/*"],
+      "@apps/*": ["./src/apps/*"]
+    }
+  },
+  "include": ["src/**/*.ts", "tests/**/*.ts", "scripts/**/*.ts", "config/**/*.ts"],
+  "exclude": ["node_modules", "results"]
+}

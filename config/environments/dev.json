@@ -1,0 +1,70 @@
+{
+  "_help": [
+    "Settings for one environment, selected with TEST_ENV=dev. Validated on load: unknown keys are rejected.",
+    "Never put secrets here. List secret NAMES in apps.<id>.requiredSecrets (per app) or requiredSecrets (shared by all apps); values come from the private secrets file, environment variables or Azure Key Vault (README 'Secrets').",
+    "requireConfirmation: true makes every run type RUN (or pass --confirm RUN / E2E_CONFIRM=RUN). allowDestructive: false skips tests tagged @destructive.",
+    "apps: one entry per client application (npm run new:app adds them). A disabled app keeps its tests listed but skipped; set its URLs and \"enabled\": true when it is available. Override a URL for one run with <APP>_BASE_URL / <APP>_API_BASE_URL, e.g. HEALTH_WEALTH_BASE_URL."
+  ],
+  "name": "dev",
+  "description": "Development environment of the client applications.",
+  "apps": {
+    "health-wealth": {
+      "displayName": "Health and Wealth",
+      "enabled": false,
+      "baseUrl": "https://health-wealth.dev.example.test",
+      "apiBaseUrl": "https://health-wealth-api.dev.example.test",
+      "healthPath": "/",
+      "requiredSecrets": ["HEALTH_WEALTH_MEMBER_PASSWORD", "HEALTH_WEALTH_ADMIN_PASSWORD"],
+      "testIdAttribute": "data-testid"
+    },
+    "retirement": {
+      "displayName": "Retirement Benefits",
+      "enabled": false,
+      "baseUrl": "https://retirement.dev.example.test",
+      "apiBaseUrl": "https://retirement-api.dev.example.test",
+      "healthPath": "/",
+      "requiredSecrets": ["RETIREMENT_MEMBER_PASSWORD", "RETIREMENT_ADMIN_PASSWORD"],
+      "testIdAttribute": "data-testid"
+    },
+    "scoping": {
+      "displayName": "Scoping",
+      "enabled": false,
+      "baseUrl": "https://scoping.dev.example.test",
+      "apiBaseUrl": "https://scoping-api.dev.example.test",
+      "healthPath": "/",
+      "requiredSecrets": ["SCOPING_MEMBER_PASSWORD", "SCOPING_ADMIN_PASSWORD"],
+      "testIdAttribute": "data-testid"
+    },
+    "surveys": {
+      "displayName": "Surveys",
+      "enabled": false,
+      "baseUrl": "https://surveys.dev.example.test",
+      "apiBaseUrl": "https://surveys-api.dev.example.test",
+      "healthPath": "/",
+      "requiredSecrets": ["SURVEYS_MEMBER_PASSWORD", "SURVEYS_ADMIN_PASSWORD"],
+      "testIdAttribute": "data-testid"
+    }
+  },
+  "requireConfirmation": false,
+  "allowDestructive": true,
+  "secretsNamespace": "e2e",
+  "requiredSecrets": [],
+  "retries": 1,
+  "workers": 4,
+  "timeouts": {
+    "test": 60000,
+    "expect": 10000,
+    "action": 15000,
+    "navigation": 30000
+  },
+  "failOnConsoleErrors": false,
+  "a11y": {
+    "tags": ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"],
+    "failOnImpact": ["critical"],
+    "knownIssues": []
+  },
+  "performance": {
+    "lcpBudgetMs": 2500,
+    "loadBudgetMs": 4000
+  }
+}
